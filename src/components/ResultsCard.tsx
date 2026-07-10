@@ -1,15 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppProviders";
-import {
-  createQuizEngine,
-} from "@/lib/quiz-engine";
+import { createQuizEngine } from "@/lib/quiz-engine";
 import { DIFFICULTY_META } from "@/lib/types";
 
 export function ResultsCard() {
-  const router = useRouter();
-  const { session, startSession, play } = useApp();
+  const { session, startSession, clearSession, play } = useApp();
 
   if (!session) {
     return (
@@ -18,7 +14,7 @@ export function ResultsCard() {
         <button
           type="button"
           className="btn-primary w-full"
-          onClick={() => router.push("/")}
+          onClick={() => clearSession()}
         >
           Start practicing
         </button>
@@ -64,7 +60,7 @@ export function ResultsCard() {
       recorded: false,
     });
     play("quizStart");
-    router.push("/quiz");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   return (
@@ -91,7 +87,10 @@ export function ResultsCard() {
       </button>
       <button
         type="button"
-        onClick={() => router.push("/")}
+        onClick={() => {
+          clearSession();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
         className="btn-secondary w-full"
       >
         ▦ Choose another level

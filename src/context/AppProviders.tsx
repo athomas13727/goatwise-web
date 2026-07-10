@@ -20,6 +20,8 @@ import {
 import { buildScoreSummary } from "@/lib/score-summary";
 import { playSound, type SoundEffect } from "@/lib/sound";
 
+const SESSION_KEY = "goatwise.activeSession";
+
 interface AppContextValue {
   attempts: QuizAttempt[];
   soundEnabled: boolean;
@@ -33,7 +35,6 @@ interface AppContextValue {
   setSoundEnabled: (enabled: boolean) => void;
   play: (effect: SoundEffect) => void;
   summary: ReturnType<typeof buildScoreSummary>;
-  // Active quiz session (client-side only)
   session: QuizSession | null;
   startSession: (session: QuizSession) => void;
   clearSession: () => void;
@@ -45,7 +46,6 @@ export interface QuizSession {
   category: string;
   displayTitle: string;
   questions: QuizQuestion[];
-  // mutable engine fields stored for navigation across routes
   currentIndex: number;
   correctCount: number;
   answeredCount: number;
@@ -65,16 +65,53 @@ export interface QuizSessionFeedback {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
+function loadSession(): QuizSession | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = sessionStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as QuizSession;
+  } catch {
+    sessionStorage.removeItem(SESSION_KEY);
+    return null;
+  }
+}
+
+function persistSession(session: QuizSession | null) {
+  if (typeof window === "undefined") return;
+  if (!session) {
+    sessionStorage.removeItem(SESSION_KEY);
+    return;
+  }
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+}
+
 export function AppProviders({ children }: { children: ReactNode }) {
   const [attempts, setAttempts] = useState<QuizAttempt[]>([]);
   const [soundEnabled, setSoundEnabledState] = useState(true);
   const [hydrated, setHydrated] = useState(false);
-  const [session, setSession] = useState<QuizSession | null>(null);
+  const [session, setSessionState] = useState<QuizSession | null>(null);
 
   useEffect(() => {
     setAttempts(loadAttempts());
     setSoundEnabledState(loadSoundEnabled());
+    setSessionState(loadSession());
     setHydrated(true);
+  }, []);
+
+  const startSession = useCallback((next: QuizSession) => {
+    setSessionState(next);
+    persistSession(next);
+  }, []);
+
+  const updateSession = useCallback((next: QuizSession) => {
+    setSessionState(next);
+    persistSession(next);
+  }, []);
+
+  const clearSession = useCallback(() => {
+    setSessionState(null);
+    persistSession(null);
   }, []);
 
   const recordAttempt = useCallback(
@@ -120,9 +157,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
       play,
       summary,
       session,
-      startSession: setSession,
-      clearSession: () => setSession(null),
-      updateSession: setSession,
+      startSession,
+      clearSession,
+      updateSession,
     }),
     [
       attempts,
@@ -134,6 +171,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
       play,
       summary,
       session,
+      startSession,
+      clearSession,
+      updateSession,
     ],
   );
 

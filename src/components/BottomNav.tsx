@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useApp } from "@/context/AppProviders";
 
 const tabs = [
   { href: "/", label: "Practice", icon: "❓" },
@@ -11,8 +12,18 @@ const tabs = [
 
 export function BottomNav() {
   const pathname = usePathname();
+  const { session, hydrated } = useApp();
+
+  // Hide nav during an active quiz/results flow on the home page
+  const inQuizFlow =
+    hydrated &&
+    !!session &&
+    (pathname === "/" || pathname === "");
+
   const hide =
-    pathname.startsWith("/quiz") || pathname.startsWith("/results");
+    inQuizFlow ||
+    pathname.startsWith("/quiz") ||
+    pathname.startsWith("/results");
 
   if (hide) return null;
 
@@ -25,7 +36,7 @@ export function BottomNav() {
         {tabs.map((tab) => {
           const active =
             tab.href === "/"
-              ? pathname === "/"
+              ? pathname === "/" || pathname === ""
               : pathname.startsWith(tab.href);
           return (
             <Link

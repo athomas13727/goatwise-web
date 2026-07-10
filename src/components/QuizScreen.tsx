@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppProviders";
 import {
   currentQuestion,
@@ -15,7 +13,9 @@ import { GoatPartDiagram } from "./GoatPartDiagram";
 import { SoundToggleButton } from "./SoundToggleButton";
 import { imageKindEmoji } from "@/lib/theme";
 
-function sessionToEngine(session: NonNullable<ReturnType<typeof useApp>["session"]>): QuizEngineState {
+function sessionToEngine(
+  session: NonNullable<ReturnType<typeof useApp>["session"]>,
+): QuizEngineState {
   return {
     questions: session.questions,
     currentIndex: session.currentIndex,
@@ -28,17 +28,13 @@ function sessionToEngine(session: NonNullable<ReturnType<typeof useApp>["session
 }
 
 export function QuizScreen() {
-  const router = useRouter();
-  const { session, updateSession, recordAttempt, play } = useApp();
-
-  useEffect(() => {
-    if (!session) router.replace("/");
-  }, [session, router]);
+  const { session, updateSession, clearSession, recordAttempt, play } =
+    useApp();
 
   if (!session) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center text-[var(--muted)]">
-        Loading quiz…
+        No active quiz.
       </div>
     );
   }
@@ -73,22 +69,18 @@ export function QuizScreen() {
         recorded = true;
       }
       updateSession({ ...session, ...next, recorded });
-      router.push("/results");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     updateSession({ ...session, ...next });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   if (!question) {
+    // Engine complete but results not yet shown via isComplete
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
-        <button
-          type="button"
-          className="btn-primary"
-          onClick={() => router.push("/results")}
-        >
-          View results
-        </button>
+        <p className="text-[var(--muted)]">Finishing round…</p>
       </div>
     );
   }
@@ -98,7 +90,10 @@ export function QuizScreen() {
       <header className="flex items-center justify-between gap-3">
         <button
           type="button"
-          onClick={() => router.push("/")}
+          onClick={() => {
+            clearSession();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
           className="text-sm font-semibold text-[var(--primary)]"
         >
           ← Exit

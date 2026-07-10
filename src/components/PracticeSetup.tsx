@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { categoriesFor, questionsFor } from "@/lib/question-bank";
 import {
   DIFFICULTIES,
@@ -10,12 +9,9 @@ import {
 } from "@/lib/types";
 import { difficultyEmoji, topicEmoji } from "@/lib/theme";
 import { useApp } from "@/context/AppProviders";
-import {
-  createQuizEngine,
-} from "@/lib/quiz-engine";
+import { createQuizEngine } from "@/lib/quiz-engine";
 
 export function PracticeSetup() {
-  const router = useRouter();
   const { startSession, play } = useApp();
   const [difficulty, setDifficulty] = useState<Difficulty>("easy");
   const topics = useMemo(() => categoriesFor(difficulty), [difficulty]);
@@ -26,7 +22,12 @@ export function PracticeSetup() {
 
   function start() {
     const questions = questionsFor(difficulty, availableTopic, 6);
+    if (questions.length === 0) {
+      console.error("No questions for", difficulty, availableTopic);
+      return;
+    }
     const engine = createQuizEngine(questions);
+    // Stay on the Practice page — no route change (static GitHub Pages safe)
     startSession({
       difficulty,
       category: availableTopic,
@@ -41,7 +42,7 @@ export function PracticeSetup() {
       recorded: false,
     });
     play("quizStart");
-    router.push("/quiz");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   return (
@@ -99,7 +100,9 @@ export function PracticeSetup() {
                 }}
                 className="rounded-xl px-2 py-3 text-center text-sm font-bold transition"
                 style={{
-                  background: selected ? color : `color-mix(in srgb, ${color} 14%, white)`,
+                  background: selected
+                    ? color
+                    : `color-mix(in srgb, ${color} 14%, white)`,
                   color: selected ? "white" : "var(--text)",
                   outline: selected
                     ? "none"
