@@ -4,13 +4,13 @@ Goat skill-a-thon practice quizzes for kids and teens — a web port of the nati
 
 ## Share it
 
-After deploying to Vercel:
+**Live URL (GitHub Pages):**
 
 ```text
-https://goatwise.vercel.app
+https://athomas13727.github.io/goatwise-web/
 ```
 
-Optional custom domains: `goatwise.app`, `goatwise.study`, etc.
+Optional later: connect a custom domain (`goatwise.app`, etc.) or deploy the same repo to Vercel for a shorter URL.
 
 ## Features
 

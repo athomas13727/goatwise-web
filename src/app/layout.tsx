@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://goatwise.vercel.app"),
+  metadataBase: new URL("https://athomas13727.github.io/goatwise-web/"),
   title: "GoatWise — Goat Skill-a-thon Quiz Prep",
   description:
     "Fun, encouraging quizzes for kids and teens practicing goat skill-a-thon knowledge. Pick a difficulty and topic, get instant feedback and memory tips. No accounts required.",
