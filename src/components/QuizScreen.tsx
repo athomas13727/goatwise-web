@@ -12,6 +12,7 @@ import {
   type QuizEngineState,
 } from "@/lib/quiz-engine";
 import { GoatPartDiagram } from "./GoatPartDiagram";
+import { SoundToggleButton } from "./SoundToggleButton";
 import { imageKindEmoji } from "@/lib/theme";
 
 function sessionToEngine(session: NonNullable<ReturnType<typeof useApp>["session"]>): QuizEngineState {
@@ -102,13 +103,16 @@ export function QuizScreen() {
         >
           ← Exit
         </button>
-        <div className="text-right">
-          <p className="text-xs font-bold text-[var(--muted)]">
-            {session.displayTitle}
-          </p>
-          <p className="text-sm font-bold">
-            {progressText(engine)} · {session.correctCount} correct
-          </p>
+        <div className="flex flex-col items-end gap-1.5">
+          <SoundToggleButton />
+          <div className="text-right">
+            <p className="text-xs font-bold text-[var(--muted)]">
+              {session.displayTitle}
+            </p>
+            <p className="text-sm font-bold">
+              {progressText(engine)} · {session.correctCount} correct
+            </p>
+          </div>
         </div>
       </header>
 

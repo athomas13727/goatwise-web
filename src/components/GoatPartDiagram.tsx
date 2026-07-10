@@ -1,13 +1,14 @@
 "use client";
 
-import Image from "next/image";
 import { useMemo } from "react";
+import { assetPath } from "@/lib/asset-path";
 import { DIAGRAM_ASPECT, GOAT_PARTS } from "@/lib/goat-parts";
 import type { GoatPartId } from "@/lib/types";
 
 export function GoatPartDiagram({ targetPart }: { targetPart: GoatPartId }) {
   const part = GOAT_PARTS[targetPart];
   const point = part.diagramPoint;
+  const diagramSrc = assetPath("/goat-parts-diagram.png");
 
   // Place arrow so tip lands on the part; shaft sits slightly offset.
   const arrow = useMemo(() => {
@@ -25,13 +26,15 @@ export function GoatPartDiagram({ targetPart }: { targetPart: GoatPartId }) {
         className="relative w-full"
         style={{ aspectRatio: `${DIAGRAM_ASPECT}` }}
       >
-        <Image
-          src="/goat-parts-diagram.png"
+        {/* Plain img so GitHub Pages basePath is applied reliably */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={diagramSrc}
           alt={`Dairy goat diagram with pointer to ${part.displayName}`}
-          fill
-          className="object-contain p-1.5"
-          sizes="(max-width: 512px) 100vw, 512px"
-          priority
+          className="absolute inset-0 h-full w-full object-contain p-1.5"
+          width={1448}
+          height={1086}
+          decoding="async"
         />
         {/* Pointer line + arrow tip */}
         <svg
@@ -42,7 +45,7 @@ export function GoatPartDiagram({ targetPart }: { targetPart: GoatPartId }) {
         >
           <defs>
             <marker
-              id="arrowhead"
+              id={`arrowhead-${targetPart}`}
               markerWidth="6"
               markerHeight="6"
               refX="5"
@@ -60,7 +63,7 @@ export function GoatPartDiagram({ targetPart }: { targetPart: GoatPartId }) {
             stroke="var(--coral)"
             strokeWidth="1.4"
             vectorEffect="non-scaling-stroke"
-            markerEnd="url(#arrowhead)"
+            markerEnd={`url(#arrowhead-${targetPart})`}
           />
           <circle
             cx={arrow.labelX * 100}

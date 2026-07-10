@@ -20,9 +20,13 @@ export function SettingsPanel() {
 
       <section className="card space-y-3">
         <h2 className="font-bold">Sound effects</h2>
+        <p className="text-sm text-[var(--muted)]">
+          Soft tones when you start a quiz or answer. You can also toggle sound
+          from the Practice and Quiz screens.
+        </p>
         <label className="flex items-center justify-between gap-3">
-          <span className="text-sm text-[var(--muted)]">
-            Play soft tones on answers
+          <span className="text-sm font-semibold">
+            {soundEnabled ? "🔊 Sound on" : "🔇 Sound off"}
           </span>
           <button
             type="button"
