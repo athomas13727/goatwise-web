@@ -55,22 +55,17 @@ export function GoatPartDiagram({ targetPart }: { targetPart: GoatPartId }) {
               <path d="M0,0 L6,3 L0,6 Z" fill="var(--coral)" />
             </marker>
           </defs>
+          {/* Shaft + arrowhead only (no origin dot) */}
           <line
             x1={arrow.labelX * 100}
             y1={arrow.labelY * 100}
             x2={point.x * 100}
             y2={point.y * 100}
             stroke="var(--coral)"
-            strokeWidth="1.4"
+            strokeWidth="2"
+            strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
             markerEnd={`url(#arrowhead-${targetPart})`}
-          />
-          <circle
-            cx={arrow.labelX * 100}
-            cy={arrow.labelY * 100}
-            r="1.8"
-            fill="var(--coral)"
-            vectorEffect="non-scaling-stroke"
           />
         </svg>
       </div>
