@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# iOS reference dumps
+_ref_*.swift
+scripts/seeds.json

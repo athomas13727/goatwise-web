@@ -1,12 +1,14 @@
 {
   "name": "goatwise-web",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "verify": "node scripts/verify-bank.mjs",
+    "test": "node scripts/verify-bank.mjs"
   },
   "dependencies": {
     "next": "16.2.10",
